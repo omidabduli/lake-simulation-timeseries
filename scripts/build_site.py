@@ -5,7 +5,8 @@
     python3 scripts/build_site.py --serve      # build, then preview at http://127.0.0.1:8000/
 
 Output layout:
-    index.html, 404.html, favicon.png   host page (loads stlite + Pyodide from jsDelivr)
+    index.html, explorer.js, demo.json  start page with the lake experiment
+    tool/index.html                     the forecasting tool (loads stlite + Pyodide from jsDelivr)
     app/manifest.json                   entrypoint, browser requirements, file list
     app/...                             Python app files that stlite mounts into the
                                         browser's virtual file system
@@ -28,14 +29,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
-STATIC_FILES = ("index.html", "404.html", "favicon.png")
+STATIC_FILES = ("index.html", "style.css", "model.js", "explorer.js", "demo.json", "preview.png", "tool/index.html", "404.html", "favicon.png")
 DEMO_WORKBOOK = "Example/Lake_Demo_2000_Rows.xlsx"
 
 
 def app_files() -> dict[str, Path]:
     """Map each path in the browser's virtual file system to its source file.
 
-    New modules in modules/ are picked up automatically; any other data file
+    New modules in forecast/ are picked up automatically; any other data file
     the app opens at runtime must be added here.
     """
     files = {
@@ -44,8 +45,8 @@ def app_files() -> dict[str, Path]:
         ".streamlit/config.toml": ROOT / ".streamlit" / "config.toml",
         DEMO_WORKBOOK: ROOT / DEMO_WORKBOOK,
     }
-    for module in sorted((ROOT / "modules").glob("*.py")):
-        files[f"modules/{module.name}"] = module
+    for module in sorted((ROOT / "forecast").glob("*.py")):
+        files[f"forecast/{module.name}"] = module
     return files
 
 
@@ -86,6 +87,7 @@ def build(out: Path) -> None:
     out.mkdir(parents=True)
 
     for name in STATIC_FILES:
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(WEB / name, out / name)
 
     served: dict[str, str] = {}

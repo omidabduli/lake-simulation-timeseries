@@ -1,6 +1,38 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 (2026-12-24)
+
+- New start page: change a year of the lake by pulling a line and see the oxygen
+  react at once. The tool itself moved to `/tool/`.
+- A seasonal average, a linear model, boosted trees and a mix of both now
+  compete. Before, only XGBoost was used, which went flat outside the measured
+  range.
+- The score comes from the most recent part of the history, which takes no part
+  in choosing the model, and is compared with the seasonal average.
+- A forecast range, a warning for dates beyond anything measured, sliders to
+  change the scenario, several target columns, and an Excel export.
+- One click runs the example. Clicking around no longer trains again.
+
+### Fixed
+
+- German dates: `01.02.2024` was read as 2 January, and dates after the 12th of
+  a month were lost.
+- Gaps in the target column were filled with the last value and then learned as
+  if they had been measured.
+- 999 was always treated as missing, also for an air pressure of 999 hPa.
+- Switching off the default missing-value codes had no effect.
+- A text column, such as a station name, stopped the training.
+- Running means started from nothing at the beginning of each scenario.
+- Pressing a download button in advanced mode threw the results away.
+- The start-up screen disappeared before the app was ready.
+
+### Removed
+
+- The `shap` and `scikit-learn` packages. XGBoost calculates the same TreeSHAP
+  values itself.
+- The JSON log files.
+
+## Before 3.0.0
 
 - The app now runs completely in the browser as a static site on GitHub Pages.
   [stlite](https://github.com/whitphx/stlite) runs the unchanged Streamlit app

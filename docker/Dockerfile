@@ -8,9 +8,7 @@ ENV PYTHONUNBUFFERED=1
 
 # Install system dependencies
 # libgomp1 is required for XGBoost to work on Linux.
-# build-essential is provided for packages that compile C/C++ extensions.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
     libgomp1 \
     curl \
     && rm -rf /var/lib/apt/lists/*
@@ -25,14 +23,11 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy the application, modules, and Streamlit theme configuration
-COPY modules/ ./modules/
+# Copy the application, the calculations and the Streamlit theme
+COPY forecast/ ./forecast/
 COPY app.py .
 COPY Example/ ./Example/
 COPY .streamlit/ ./.streamlit/
-
-# Create logs folder for structured runtime logging
-RUN mkdir -p logs
 
 # Expose port 8501 for Streamlit
 EXPOSE 8501

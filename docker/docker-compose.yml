@@ -10,6 +10,4 @@ services:
     init: true
     ports:
       - "8501:8501"
-    volumes:
-      - ../logs:/app/logs
     restart: unless-stopped

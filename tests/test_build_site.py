@@ -24,7 +24,7 @@ class BuildSiteTests(unittest.TestCase):
 
     def test_every_module_and_runtime_file_is_published(self) -> None:
         expected = {"entrypoint.py", "app.py", ".streamlit/config.toml", build_site.DEMO_WORKBOOK}
-        expected |= {f"modules/{path.name}" for path in (ROOT / "modules").glob("*.py")}
+        expected |= {f"forecast/{path.name}" for path in (ROOT / "forecast").glob("*.py")}
         self.assertEqual(set(self.manifest["files"]), expected)
         for url in self.manifest["files"].values():
             self.assertTrue((self.out / url.split("?", 1)[0]).is_file(), url)
@@ -40,7 +40,6 @@ class BuildSiteTests(unittest.TestCase):
             self.assertTrue((self.out / name).is_file(), name)
         self.assertEqual(self.manifest["entrypoint"], "entrypoint.py")
         self.assertIn("xgboost", self.manifest["requirements"])
-        self.assertNotIn("shap", self.manifest["requirements"])  # needs numba; unavailable in Pyodide
 
     def test_refuses_to_overwrite_a_non_build_directory(self) -> None:
         target = Path(self._tmp.name) / "not-a-build"
